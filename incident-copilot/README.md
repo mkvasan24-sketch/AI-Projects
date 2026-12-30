@@ -1,7 +1,7 @@
 # AI Incident Response Copilot
 
-Work in progress. Phase 1 of 6 is done: the demo shop, faults, logs, metrics,
-rollback, traffic generator and monitor. There is no AI yet.
+Work in progress. Phases 1 to 3 of 6 are done: the demo shop, faults, logs, metrics,
+rollback, traffic generator, monitor, MCP tools, a single-agent baseline and a multi-agent workflow.
 
 ## Setup (Windows PowerShell, Python 3.11+)
 
@@ -30,3 +30,22 @@ In a fourth window:
 
 Other faults: `bad_config`, `provider_outage`, `harmless_deploy`.
 `python -m scripts.demo reset` returns to a clean start.
+
+## Investigate with the single-agent baseline
+
+With the shop and traffic running, break something, wait about 15 seconds, then run:
+
+    python -m scripts.demo fault bad_config
+    python -m agents.baseline
+
+It runs in mock mode (hand-written rules, not an AI) unless `.env` sets `LLM_MODE=real`
+and the `LLM_*` values shown in `.env.example`.
+
+## Investigate with the multi-agent workflow
+
+    python -m agents.investigate
+    python -m agents.investigate --show <incident-id>
+
+    triage -> supervisor -> log, metrics, change, runbook analysts (parallel) -> reporter
+                   ^                                                              |
+                   +----------------- one extra round if unsure ------------------+
